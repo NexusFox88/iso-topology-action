@@ -9,6 +9,15 @@ moves a build server to another switch. The first proposal reaches the right
 switch but names the wrong jack. [Compare the two revisions](https://github.com/NexusFox88/iso-topology-diagrams-example/pull/3/commits)
 and inspect the saved plan and isometric drawings.
 
+Two other change requests need different inputs. These examples call the CLI directly.
+
+| What should block the merge? | Files to keep on the base branch | Rejected and accepted proposals |
+| --- | --- | --- |
+| A cable lands on the wrong port in the rack | Current network inventory and approved endpoints | [C17 on B07, then B08](https://github.com/NexusFox88/iso-topology-diagrams-example/pull/5) · [Workflow](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/.github/workflows/switch-window.yml) |
+| A service exists in the manifest but is missing from the drawing | Resource bindings, manifests, original project and edit policy | [Missing Redis, then one new connection](https://github.com/NexusFox88/iso-topology-diagrams-example/pull/6) · [Workflow](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/.github/workflows/cache-edit.yml) |
+
+## Check a project with this action
+
 To consume this action without vendoring it, copy the
 [complete read-only workflow](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/.github/workflows/office-wiring.yml).
 It prepares the base checkout, fetches the proposed Git objects, builds
