@@ -2,23 +2,50 @@
 
 Keep one project in Git. Set the expected connections on the protected base branch. A pull request supplies only the proposed project blob. The composite action reads both revisions with Git, renders the four views and runs the CLI policy against the pair. A proposal cannot supply its own policy.
 
-## Try it in a public repository
+## See a real pull request
 
-1. From the iso-topology source tree, run
-   `node integrations/action/package.mjs /tmp/review-action` with a new output
-   directory. The standalone package includes the action, its Node modules and
-   the license. No npm install is required.
-2. Copy the **contents** of that directory into `.github/actions/review` in
-   your repository. Copy `integrations/test/c17.policy.json` to `policy.json`
-   and `docs/assets/office-network/before.isotopo.json` to
-   `network.isotopo.json`. Commit all three on the trusted base.
+[The office wiring example](https://github.com/NexusFox88/iso-topology-diagrams-example/tree/main/office-wiring)
+moves a build server to another switch. The first proposal reaches the right
+switch but names the wrong jack. [Compare the two revisions](https://github.com/NexusFox88/iso-topology-diagrams-example/pull/3/commits)
+and inspect the saved plan and isometric drawings.
+
+To consume this action without vendoring it, copy the
+[complete read-only workflow](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/.github/workflows/office-wiring.yml).
+It prepares the base checkout, fetches the proposed Git objects, builds
+the pinned CLI and then calls this step.
+
+```yaml
+      - uses: NexusFox88/iso-topology-action@a9dca61c8b09bdad2ec5ecd9bbd1c2d5c18c0b8f
+        id: diagram
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          project: office-wiring/network.isotopo.json
+          policy: office-wiring/policy.json
+          binary: ${{ runner.temp }}/isotopo
+          version: review
+```
+
+Keep the base and head SHAs tied to the event. The project and policy
+paths are relative to the consumer repository. The action never requires
+a write token. Download the report even on failure to see what to change.
+
+## Vendor the action instead
+
+1. Download [the reviewed action source](https://github.com/NexusFox88/iso-topology-action/archive/a9dca61c8b09bdad2ec5ecd9bbd1c2d5c18c0b8f.zip).
+   Extract the contents of the top-level folder to `.github/actions/review`.
+   No npm install is required.
+2. Copy [the ticket policy](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/office-wiring/policy.json)
+   and [the starting project](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/office-wiring/network.isotopo.json)
+   to `policy.json` and `network.isotopo.json` in the repository root.
+   Commit the action and both files on the trusted base.
 3. Use the job below in a maintainer-controlled required workflow. It checks
    out the base, builds a pinned CLI separately and fetches the proposed Git
    objects by PR number. It never checks out the proposed tree. A workflow
    that contributors can edit in their PR cannot enforce these guarantees.
 4. In a PR, replace the tracked project with the
    [Office example](https://iso-topology.beauty/solutions/office-network)
-   from `docs/assets/office-network/office-network.isotopo.json`.
+   using the [approved project](https://github.com/NexusFox88/iso-topology-diagrams-example/blob/main/office-wiring/proposals/approved.isotopo.json).
    Expect eight unchanged routes and no moved devices. Change only the
    label from `C17 · B08` to `C17 · B07` to see a rejection even though
    the endpoints still match.
